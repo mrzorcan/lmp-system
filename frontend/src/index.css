@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global font size increases */
+@layer base {
+  body {
+    @apply text-base;
+  }
+
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-xl;
+  }
+
+  h4 {
+    @apply text-lg;
+  }
+}
+
+/* Custom styles for LMP - TTMS Design */
+@layer components {
+  .aircraft-header {
+    @apply flex items-center gap-4 p-4 border-b-4 cursor-pointer transition text-base;
+    background-color: #f5f5f5;
+    border-bottom-color: rgb(99, 108, 114);
+  }
+
+  .aircraft-header:hover {
+    background-color: #efefef;
+  }
+
+  .timeline-slot {
+    @apply relative h-16 rounded border overflow-hidden;
+    background: linear-gradient(to right, #e8e8e8, #f5f5f5);
+    border-color: rgb(99, 108, 114);
+  }
+
+  .timeline-slot.conflict {
+    @apply border-orange-500;
+    background: linear-gradient(to right, #ffe0b2, #fff3e0);
+  }
+
+  .timeline-slot.critical {
+    @apply border-red-500;
+    background: linear-gradient(to right, #ffcccc, #ffe0e0);
+  }
+
+  .job-row {
+    @apply pl-8 py-3 border-l-4 transition text-base;
+    border-left-color: rgb(99, 108, 114);
+    background-color: #ffffff;
+  }
+
+  .job-row:hover {
+    background-color: #fafafa;
+  }
+
+  .job-row.oncall {
+    @apply border-l-4;
+    border-left-color: #cc9900;
+    background-color: #fff9e6;
+  }
+
+  .critical-badge {
+    @apply inline-flex items-center gap-1 px-3 py-2 rounded text-sm font-bold;
+    background-color: #ffe0e0;
+    color: #cc0000;
+  }
+
+  .warning-badge {
+    @apply inline-flex items-center gap-1 px-3 py-2 rounded text-sm font-bold;
+    background-color: #fff3cd;
+    color: #cc9900;
+  }
+
+  .eligible-green {
+    @apply text-success font-bold;
+  }
+
+  .eligible-yellow {
+    @apply text-warning font-bold;
+  }
+
+  .eligible-red {
+    @apply text-error font-bold;
+  }
+
+  .assign-btn {
+    @apply btn btn-primary btn-sm;
+  }
+
+  .filter-controls {
+    @apply flex flex-wrap gap-3 p-4 rounded-lg;
+    background-color: #f0f0f0;
+  }
+
+  .section-header {
+    @apply text-xl font-bold text-white px-4 py-3 rounded mb-3;
+    background-color: rgb(99, 108, 114);
+  }
+
+  /* Card body styling with professional background */
+  .card-body {
+    background-color: #ffffff;
+  }
+}
+
+/* Animations */
+@layer utilities {
+  .animate-slot-conflict {
+    @apply animate-pulse;
+  }
+
+  .text-overflow-ellipsis {
+    @apply truncate;
+  }
+
+  /* Modal sizing overrides */
+  .modal-box {
+    @apply max-w-4xl max-h-[80vh] overflow-y-auto;
+  }
+
+  /* Aircraft list container - professional background */
+  .aircraft-list-container {
+    background-color: #f5f5f5;
+  }
+
+  /* Spacing areas with professional backgrounds */
+  .space-container-1 {
+    @apply space-y-1 rounded-lg p-1;
+    background-color: #ffffff;
+  }
+
+  .space-container-2 {
+    @apply space-y-2 rounded-lg p-2;
+    background-color: #ffffff;
+  }
+
+  .space-container-3 {
+    @apply space-y-3 rounded-lg p-2;
+    background-color: #ffffff;
+  }
+
+  .space-container-4 {
+    @apply space-y-4 rounded-lg p-3;
+    background-color: #ffffff;
+  }
+}

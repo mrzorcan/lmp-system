@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lmp-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+    networks:
+      - lmp-network
+    depends_on:
+      - backend
+    command: npm run dev
+
+  # Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lmp-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+      - SERVER_PORT=8000
+      - CORS_ORIGINS=http://localhost:5173,http://frontend:3000
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    networks:
+      - lmp-network
+    command: python app.py
+
+networks:
+  lmp-network:
+    driver: bridge
