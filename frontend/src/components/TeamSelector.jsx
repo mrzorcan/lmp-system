@@ -3,12 +3,6 @@ function TeamSelector({ job, aircraft, teams = [], isAircraftAssignment = false,
   const evaluateTeamEligibility = (team) => {
     let eligibility = 'green'
 
-    console.log('Evaluating team:', team.teamName, {
-      teamTypeRatings: team.typeRatings,
-      aircraftType: aircraft.acType,
-      hasTypeRating: team.typeRatings?.includes(aircraft.acType)
-    })
-
     // Check if team has workload capacity (less than 80%)
     if (team.workload && team.workload > 80) {
       eligibility = 'yellow'
@@ -18,7 +12,6 @@ function TeamSelector({ job, aircraft, teams = [], isAircraftAssignment = false,
     // Only mark as red if team has ratings defined but doesn't include this type
     if (team.typeRatings && team.typeRatings.length > 0) {
       if (!team.typeRatings.includes(aircraft.acType)) {
-        console.log('Type rating check: team has ratings but not for this aircraft - marking yellow')
         eligibility = 'yellow'  // Changed from 'red' to 'yellow'
       }
     }
@@ -36,7 +29,6 @@ function TeamSelector({ job, aircraft, teams = [], isAircraftAssignment = false,
       }
     }
 
-    console.log('Final eligibility:', eligibility)
     return eligibility
   }
 
@@ -68,7 +60,6 @@ function TeamSelector({ job, aircraft, teams = [], isAircraftAssignment = false,
           {teams && teams.length > 0 ? (
             teams.map(team => {
               const eligibility = evaluateTeamEligibility(team)
-              console.log('Team:', team.teamName, 'Eligibility:', eligibility, 'Team data:', team)
               return (
                 <div
                   key={team.id}
@@ -78,7 +69,6 @@ function TeamSelector({ job, aircraft, teams = [], isAircraftAssignment = false,
                       : 'border-base-300 hover:bg-base-200 cursor-pointer'
                   }`}
                   onClick={() => {
-                    console.log('Clicked team:', team.id, 'Eligibility:', eligibility)
                     if (eligibility !== 'red') {
                       onSelect(team.id)
                     }

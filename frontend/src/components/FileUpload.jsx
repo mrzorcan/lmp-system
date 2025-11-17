@@ -31,12 +31,37 @@ function FileUpload({ onUpload, loading }) {
   }
 
   const handleFile = (file) => {
-    if (file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-        file.type === 'application/vnd.ms-excel') {
-      onUpload(file)
-    } else {
-      alert('Please upload an Excel file (.xlsx or .xls)')
+    // File size validation (50MB limit)
+    const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
+    if (file.size > MAX_FILE_SIZE) {
+      alert('File too large. Maximum file size is 50MB.')
+      return
     }
+
+    // File extension validation
+    const validExtensions = ['.xlsx', '.xls', '.csv']
+    const fileName = file.name.toLowerCase()
+    const fileExtension = fileName.substring(fileName.lastIndexOf('.'))
+
+    if (!validExtensions.includes(fileExtension)) {
+      alert('Invalid file type. Please upload .xlsx, .xls, or .csv files only.')
+      return
+    }
+
+    // MIME type validation (as additional check)
+    const validMimeTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'application/csv'
+    ]
+
+    if (file.type && !validMimeTypes.includes(file.type)) {
+      alert('Invalid file type. Please upload Excel or CSV files only.')
+      return
+    }
+
+    onUpload(file)
   }
 
   return (
@@ -58,7 +83,7 @@ function FileUpload({ onUpload, loading }) {
             ref={fileInputRef}
             type="file"
             className="hidden"
-            accept=".xlsx,.xls"
+            accept=".xlsx,.xls,.csv"
             onChange={handleChange}
             disabled={loading}
           />
@@ -67,7 +92,7 @@ function FileUpload({ onUpload, loading }) {
             <div className="text-4xl">📁</div>
             <h4 className="text-lg font-semibold">Drop Excel file here</h4>
             <p className="text-sm opacity-60">or click to select</p>
-            <p className="text-xs opacity-50">Supported: .xlsx, .xls</p>
+            <p className="text-xs opacity-50">Supported: .xlsx, .xls, .csv (max 50MB)</p>
           </div>
         </div>
 

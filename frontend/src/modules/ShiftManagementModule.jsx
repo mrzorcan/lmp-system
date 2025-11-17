@@ -3,7 +3,7 @@ import PersonnelList from '../components/PersonnelList'
 import TeamBuilder from '../components/TeamBuilder'
 import AttendanceTracker from '../components/AttendanceTracker'
 
-const API_BASE_URL = 'http://localhost:8000/api'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
 
 function ShiftManagementModule() {
   const [personnel, setPersonnel] = useState([])
@@ -14,35 +14,43 @@ function ShiftManagementModule() {
 
   // Auto-load personnel and teams on component mount
   useEffect(() => {
+    let isMounted = true
+
     const loadData = async () => {
       try {
         // Load present personnel only (for team building)
         const personnelResponse = await fetch(`${API_BASE_URL}/shift/personnel`)
-        if (personnelResponse.ok) {
-          const personnelData = await personnelResponse.json()
-          setPersonnel(personnelData.personnel || [])
-          console.log('Loaded personnel:', personnelData.total)
-        }
+        if (!personnelResponse.ok) throw new Error('Failed to fetch personnel')
+        const personnelData = await personnelResponse.json()
 
         // Load all personnel (for attendance tracking)
         const allPersonnelResponse = await fetch(`${API_BASE_URL}/shift/personnel?all=true`)
-        if (allPersonnelResponse.ok) {
-          const allPersonnelData = await allPersonnelResponse.json()
-          setAllPersonnel(allPersonnelData.personnel || [])
-        }
+        if (!allPersonnelResponse.ok) throw new Error('Failed to fetch all personnel')
+        const allPersonnelData = await allPersonnelResponse.json()
 
         // Load teams
         const teamsResponse = await fetch(`${API_BASE_URL}/shift/teams`)
-        if (teamsResponse.ok) {
-          const teamsData = await teamsResponse.json()
+        if (!teamsResponse.ok) throw new Error('Failed to fetch teams')
+        const teamsData = await teamsResponse.json()
+
+        if (isMounted) {
+          setPersonnel(personnelData.personnel || [])
+          setAllPersonnel(allPersonnelData.personnel || [])
           setTeams(teamsData.teams || [])
+          console.log('Loaded personnel:', personnelData.total)
           console.log('Loaded teams:', teamsData.total)
         }
       } catch (error) {
-        console.error('Failed to load data:', error)
+        if (isMounted) {
+          console.error('Failed to load data:', error)
+        }
       }
     }
     loadData()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   const handlePersonnelAdd = async (personnelData) => {

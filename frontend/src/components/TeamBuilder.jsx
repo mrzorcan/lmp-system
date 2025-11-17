@@ -155,7 +155,7 @@ function TeamBuilder({ personnel, teams, onCreate, onDelete }) {
                 </label>
                 <div className="space-y-2 max-h-40 overflow-y-auto border border-base-300 rounded p-2">
                   {personnel
-                    .filter(person => person.id != formData.leader) // Exclude selected leader
+                    .filter(person => person.id !== formData.leader) // Exclude selected leader
                     .map(person => (
                       <label key={person.id} className="label cursor-pointer">
                         <input
@@ -178,7 +178,7 @@ function TeamBuilder({ personnel, teams, onCreate, onDelete }) {
                 {formData.leader && (
                   <label className="label">
                     <span className="label-text-alt text-info">
-                      ℹ️ {personnel.find(p => p.id == formData.leader)?.name} is excluded as leader
+                      ℹ️ {personnel.find(p => p.id === formData.leader)?.name} is excluded as leader
                     </span>
                   </label>
                 )}
@@ -189,7 +189,7 @@ function TeamBuilder({ personnel, teams, onCreate, onDelete }) {
                 <div>
                   <h4 className="font-bold">Team Summary</h4>
                   <p className="text-sm">
-                    Leader: {formData.leader ? personnel.find(p => p.id == formData.leader)?.name : 'Not selected'}
+                    Leader: {formData.leader ? personnel.find(p => p.id === formData.leader)?.name : 'Not selected'}
                   </p>
                   <p className="text-sm">
                     Members: {formData.members.length} selected
