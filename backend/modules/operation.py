@@ -201,7 +201,6 @@ def _integrate_flight_data(operation_data, flight_data):
                     
                     # Recalculate ground time based on flight times
                     if current_flight.get('arrivalTime') and current_flight.get('departureTime'):
-                        from datetime import datetime
                         try:
                             arr = datetime.strptime(current_flight['arrivalTime'], '%d.%m.%Y %H:%M')
                             dep = datetime.strptime(current_flight['departureTime'], '%d.%m.%Y %H:%M')
@@ -431,7 +430,7 @@ def get_aircraft_pack_report(aircraft_id):
             'leta': aircraft['leta'],
             'letd': aircraft['letd'],
             'remainingToDaily': aircraft['remainingToDaily'],
-            'assignedTeam': aircraft['jobs'][0].get('assignedTeam') if aircraft['jobs'] else None,
+            'assignedTeam': aircraft['jobs'][0].get('assignedTeam') if aircraft.get('jobs') and len(aircraft['jobs']) > 0 else None,
             'jobs': {
                 'daily': aircraft['dailyJobs'],
                 'oncall': aircraft['onCallJobs'],

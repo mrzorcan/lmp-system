@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import FilterControls from '../components/FilterControls'
 import AircraftList from '../components/AircraftList'
 
-const API_BASE_URL = 'http://localhost:8000/api'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
 
 function OperationModule() {
   const [aircrafts, setAircrafts] = useState([])
@@ -21,35 +21,49 @@ function OperationModule() {
 
   // Fetch teams from shift module on component mount
   useEffect(() => {
+    let isMounted = true
+
     const fetchTeams = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/shift/personnel`)
-        if (response.ok) {
-          const data = await response.json()
-          // Fetch teams data
-          const teamsResponse = await fetch(`${API_BASE_URL}/shift/teams`)
-          if (teamsResponse.ok) {
-            const teamsData = await teamsResponse.json()
-            setTeams(teamsData.teams || [])
-          }
+        if (!response.ok) throw new Error('Failed to fetch personnel')
+        const data = await response.json()
+
+        // Fetch teams data
+        const teamsResponse = await fetch(`${API_BASE_URL}/shift/teams`)
+        if (!teamsResponse.ok) throw new Error('Failed to fetch teams')
+        const teamsData = await teamsResponse.json()
+
+        if (isMounted) {
+          setTeams(teamsData.teams || [])
         }
       } catch (error) {
-        console.error('Failed to fetch teams:', error)
+        if (isMounted) {
+          console.error('Failed to fetch teams:', error)
+        }
       }
     }
     fetchTeams()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   // Auto-load aircraft data on component mount
   useEffect(() => {
+    let isMounted = true
+
     const loadAircraftData = async () => {
       if (dataLoaded) return
-      
-      setLoading(true)
+
+      if (isMounted) setLoading(true)
       try {
         const response = await fetch(`${API_BASE_URL}/operation/aircrafts`)
-        if (response.ok) {
-          const data = await response.json()
+        if (!response.ok) throw new Error('Failed to fetch aircrafts')
+        const data = await response.json()
+
+        if (isMounted) {
           setAircrafts(data.aircrafts || [])
           setDataLoaded(true)
           if (data.sourceFile) {
@@ -57,12 +71,18 @@ function OperationModule() {
           }
         }
       } catch (error) {
-        console.error('Failed to load aircraft data:', error)
+        if (isMounted) {
+          console.error('Failed to load aircraft data:', error)
+        }
       } finally {
-        setLoading(false)
+        if (isMounted) setLoading(false)
       }
     }
     loadAircraftData()
+
+    return () => {
+      isMounted = false
+    }
   }, [dataLoaded])
 
   const handleFilterChange = (newFilters) => {

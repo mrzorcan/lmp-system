@@ -69,21 +69,24 @@ def upload_shift_data():
             return jsonify({'error': 'No file selected'}), 400
 
         # Save temp file
-        temp_path = os.path.join('uploads', file.filename)
+        from werkzeug.utils import secure_filename
+        temp_path = os.path.join('uploads', secure_filename(file.filename))
         os.makedirs('uploads', exist_ok=True)
         file.save(temp_path)
 
-        # Parse CSV
-        parser = CSVParser(temp_path)
-        result = parser.parse()
+        try:
+            # Parse CSV
+            parser = CSVParser(temp_path)
+            result = parser.parse()
 
-        # Update global data
-        global PERSONNEL_DATA, TEAMS_DATA
-        PERSONNEL_DATA = result['personnel']
-        TEAMS_DATA = result['teams']
-
-        # Clean up temp file
-        os.remove(temp_path)
+            # Update global data
+            global PERSONNEL_DATA, TEAMS_DATA
+            PERSONNEL_DATA = result['personnel']
+            TEAMS_DATA = result['teams']
+        finally:
+            # Clean up temp file (ensure it's always removed)
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
 
         return jsonify({
             'status': 'success',
